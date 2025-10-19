@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        
+        .calculator {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        #display {
+            background: #222;
+            color: #0f0;
+            font-size: 32px;
+            padding: 20px;
+            text-align: right;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            min-height: 50px;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        button {
+            padding: 20px;
+            font-size: 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #555;
+            color: white;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #666;
+        }
+        
+        .operator {
+            background: #ff9500;
+        }
+        
+        .operator:hover {
+            background: #ffb143;
+        }
+        
+        .equal {
+            background: #4CAF50;
+            grid-column: span 2;
+        }
+        
+        .equal:hover {
+            background: #5cbf60;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div id="display">0</div>
+        <div class="buttons">
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="setOperator('÷')">÷</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="setOperator('×')">×</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="setOperator('-')">-</button>
+
+            <button onclick="appendNumber('0')">0</button>
+            <button onclick="deleteButton()">C</button>
+            <button onclick="appendDecimal()">.</button>
+            <button class="operator" onclick="setOperator('+')">+</button>
+
+            <button class="equal" onclick="calculate()">=</button>
+            <button onclick="clearDisplay()">AC</button>
+        </div>
+    </div>
+    
+    <script>
+        // JavaScript will go here
+        let currentDisplay = "0";
+        let firstNumber = null;
+        let operator = null;
+        let waitingForSecondNumber = false;
+
+        function updateDisplay() {
+            document.getElementById("display").textContent = currentDisplay;
+        }
+
+        function appendNumber(number) {
+            if (waitingForSecondNumber) {
+                currentDisplay = number;
+                waitingForSecondNumber = false;
+            } else {
+                if (currentDisplay === "0") {
+                    currentDisplay = number;
+                } else {
+                    currentDisplay += number;
+                }
+            }
+            updateDisplay();
+        }
+
+        function setOperator(op) {
+            if (firstNumber === null) {
+                firstNumber = parseFloat(currentDisplay);
+            } else if (operator) {
+                // If there's already an operator, calculate first
+                calculate();
+                firstNumber = parseFloat(currentDisplay);
+            }
+            
+            operator = op;
+            waitingForSecondNumber = true;
+        }
+
+        function calculate() {
+            if (operator === null || firstNumber === null) {
+                return; // Nothing to calculate
+            }
+            
+            let secondNumber = parseFloat(currentDisplay);
+            let result;
+            
+            switch(operator) {
+                case '+':
+                    result = firstNumber + secondNumber;
+                    break;
+                case '-':
+                    result = firstNumber - secondNumber;
+                    break;
+                case '×':
+                    result = firstNumber * secondNumber;
+                    break;
+                case '÷':
+                    if (secondNumber === 0) {
+                        result = "Error";
+                    } else {
+                        result = firstNumber / secondNumber;
+                    }
+                    break;
+            }
+            
+            if (typeof result === "number") {
+                currentDisplay = Math.round(result * 100000000) / 100000000;
+                currentDisplay = currentDisplay.toString();
+            } else {
+                currentDisplay = result; // For "Error" case
+            };
+
+            updateDisplay();
+            
+            // Reset for next calculation
+            firstNumber = null;
+            operator = null;
+            waitingForSecondNumber = false;
+        }
+
+        function clearDisplay() {
+            currentDisplay = "0";
+            firstNumber = null;
+            operator = null;
+            waitingForSecondNumber = false;
+            updateDisplay();
+        }
+
+        function deleteButton() {
+            if (currentDisplay.length > 1) {
+                currentDisplay = currentDisplay.slice(0, -1);
+            } else {
+                currentDisplay = "0";
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (waitingForSecondNumber) {
+                currentDisplay = "0.";
+                waitingForSecondNumber = false;
+            } else {
+                // Only add decimal if there isn't one already
+                if (!currentDisplay.includes(".")) {
+                    currentDisplay += ".";
+                }
+            }
+            updateDisplay();
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key >= "0" && event.key <= "9") {
+                appendNumber(event.key);
+            } else if (event.key === ".") {
+                appendDecimal();
+            } else if (event.key === "+") {
+                setOperator("+");
+            } else if (event.key === "-") {
+                setOperator("-");
+            } else if (event.key === "*") {
+                setOperator("×");
+            } else if (event.key === "/") {
+                event.preventDefault(); // Prevent browser search
+                setOperator("÷");
+            } else if (event.key === "Enter" || event.key === "=") {
+                calculate();
+            } else if (event.key === "canc" || event.key === "c" || event.key === "C") {
+                clearDisplay();
+            } else if (event.key === "Backspace") {
+                deleteButton();
+            }
+        });
+
+    </script>
+</body>
+</html>
